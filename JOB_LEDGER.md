@@ -46,3 +46,15 @@ Next: mt_E002_retinanet_neon_infer_45717711.{out,err}; experiments/runs/E002/out
 
 ## 45717711 — RESULT (E002 RetinaNet NEON MultiTemporal inference sweep, COMPLETED 2026-10-12, 4 min, 1 L4)
 Result: NMS IoU 0.05 -> 0.2 lifts recall 0.640 -> 0.759, F1 0.770 -> 0.848, precision 0.965 -> 0.960, no retraining (CanopyRS: 0.838 / 0.857). At a matched 30 predictions per image the true gap is small: R40 CanopyRS 0.502 vs RetinaNet 0.457 (NMS 0.05) / 0.469 (NMS 0.2); R60 0.405 vs 0.343 / 0.354. Model input 448 collapses (R 0.210), 1200 hurts (0.576). Report notes/experiments/E002.md.
+
+## 46242436 — 2026-10-16 — experiments/runs/E005/train_boxes_ood_nms02.sbatch (SMOKE=1)
+Why: [E005] smoke test of the --nms-thresh 0.2 OOD RetinaNet retrain on 2x L4 (DDP, 2 train + 2 val batches).
+Next: COMPLETED exit 0 in 1m41s; NMS 0.2 confirmed in config, model, validation and the reloaded checkpoint. Gates 46242623. Result: PASS
+
+## 46242623 — 2026-10-16 — experiments/runs/E005/train_boxes_ood_nms02.sbatch (worktree exp/E005-retinanet-nms02-retrain @96892bd)
+Why: [E005] retrain OOD RetinaNet identical to train_boxes.sbatch except nms_thresh 0.2 during validation/checkpoint selection, to test whether dev_recall beats E002's 0.469.
+Next: mt_E005_train_boxes_ood_nms02_46242623.{out,err}; ckpt in .claude/worktrees/agent-ad9310234cb86065e/experiments/runs/E005/outputs/train/checkpoints/; unblocks 46242627. Result: PENDING
+
+## 46242627 — 2026-10-16 — experiments/runs/E005/eval_neon_nms02.sbatch (afterok:46242623)
+Why: [E005] dev eval of the E005 best checkpoint on NEON MultiTemporal at NMS 0.2 (--sweep --save-predictions), same protocol as E002.
+Next: .../agent-ad9310234cb86065e/experiments/runs/E005/outputs/nms0.2/; run scripts/dev_recall_curve.py vs E001 CanopyRS + E002 NMS 0.2 dumps -> notes/experiments/E005_recall_curve.csv, write notes/experiments/E005.md. Result: PENDING

@@ -1,11 +1,11 @@
 ---
 id: E005
 title: Retrain RetinaNet with NMS 0.2 active during validation
-status: ready
+status: running
 axis: training
 parent: E002
 depends_on: [E002]
-jobs: []
+jobs: [46242436, 46242623, 46242627]
 dev_recall:
 ---
 **Hypothesis.** E002 showed NMS 0.05 caps RetinaNet's recall on closed canopy and 0.2 lifts it
