@@ -32,3 +32,17 @@ Result (LAST ITERATE, not for Table 6): R 0.399 / P 0.946 / AP40 0.273 / AP60 0.
 
 ## 43652101 — RESULT (eval_detectree2 OOD, COMPLETED 2026-09-28 14:11, 50 min, --mem=400G)
 Result: R 0.617 / P 0.640 / AP40 0.306 / AP60 0.222, bit-identical to the v0.24 backup (inference is deterministic; plausible since the OOD test set is unchanged). counting_mae is nan. No OOM at 400G.
+
+## 45712357 — 2026-10-12 18:31 — experiments/runs/E001/eval_canopyrs_neon_resolution.sbatch
+Why: [E001] released CanopyRS DINO Swin-L on NEON MultiTemporal boxes only, 8 loader-size x model-input-size settings, to learn whether the 448 px leaderboard frame and CanopyRS's internal upsampling change recall on this source.
+Next: mt_E001_canopyrs_neon_res_45712357.{out,err}; experiments/runs/E001/outputs/*/threshold_sweep.csv + preds_boxes.pkl; write notes/experiments/E001.md and decide E002/E003 input sizes.
+
+## 45712357 — RESULT (E001 CanopyRS NEON MultiTemporal resolution, COMPLETED 2026-10-12 18:51, 19 min, 1 L4)
+Result: leaderboard frame reproduces (448->1024: R 0.838 / P 0.878 at t=0.30). Loader size is irrelevant (400 / 448 / 1024 -> R 0.838-0.839). Model input 600-1777 px is flat (R 0.817-0.837 at t=0.30; max recall 0.92-0.94 at t=0.05); only native 400 px with no upsampling hurts (R 0.631 at t=0.30, best F1 0.828). Resolution does not explain CanopyRS's lead on this source. Report notes/experiments/E001.md still to write.
+
+## 45717711 — 2026-10-12 19:36 — experiments/runs/E002/eval_retinanet_neon_inference.sbatch
+Why: [E002] inference-only: fine-tuned OOD DeepForest RetinaNet on NEON MultiTemporal boxes, 8 settings of NMS IoU threshold (default 0.05) x input size, to test whether its recall deficit vs CanopyRS (0.64 vs 0.84) is an inference setting rather than the weights.
+Next: mt_E002_retinanet_neon_infer_45717711.{out,err}; experiments/runs/E002/outputs/*/threshold_sweep.csv + preds_boxes.pkl; write notes/experiments/E002.md; decides whether a retrain arm is needed before E003.
+
+## 45717711 — RESULT (E002 RetinaNet NEON MultiTemporal inference sweep, COMPLETED 2026-10-12, 4 min, 1 L4)
+Result: NMS IoU 0.05 -> 0.2 lifts recall 0.640 -> 0.759, F1 0.770 -> 0.848, precision 0.965 -> 0.960, no retraining (CanopyRS: 0.838 / 0.857). At a matched 30 predictions per image the true gap is small: R40 CanopyRS 0.502 vs RetinaNet 0.457 (NMS 0.05) / 0.469 (NMS 0.2); R60 0.405 vs 0.343 / 0.354. Model input 448 collapses (R 0.210), 1200 hurts (0.576). Report notes/experiments/E002.md.

@@ -1,0 +1,24 @@
+split,task,model,finetuned,n_images,image_share,recall,precision,F1,AP40,AP60,macro_recall,macro_precision,macro_AP40,macro_AP60
+out-of-distribution,TreeBoxes,DeepForest (RetinaNet),True,152,0.072,0.640,0.965,0.770,0.188,0.110,0.701,0.846,0.495,0.336
+out-of-distribution,TreePoints,TreeFormer (count-loss fix),True,152,0.016,0.977,0.931,0.953,,,0.826,0.784,,
+out-of-distribution,TreePolygons,Mask R-CNN (Detectron2),True,151,0.037,0.077,0.850,0.141,0.014,0.013,0.295,0.900,0.172,0.128
+out-of-distribution,TreeBoxes,CanopyRS DINO Swin-L,False,152,0.072,0.838,0.878,0.858,0.259,0.173,0.842,0.864,0.632,0.472
+out-of-distribution,TreeBoxes,DeepForest (release weights),False,152,0.072,0.666,0.964,0.788,0.200,0.103,0.540,0.781,0.298,0.123
+out-of-distribution,TreePoints,TreeFormer (release weights),False,152,0.016,0.981,0.939,0.960,,,0.841,0.781,,
+out-of-distribution,TreePolygons,CanopyRS DINO + SAM3 (SelvaMask),False,151,0.037,0.790,0.902,0.842,0.234,0.142,0.720,0.886,0.375,0.284
+out-of-distribution,TreePolygons,detectree2,False,151,0.037,0.682,0.678,0.680,0.144,0.096,0.616,0.640,0.307,0.222
+out-of-distribution,TreeBoxes,SAM3,False,152,0.072,0.529,0.731,0.614,0.092,0.045,0.722,0.580,0.459,0.294
+out-of-distribution,TreePoints,SAM3,False,152,0.016,0.810,0.853,0.831,,,0.693,0.669,,
+out-of-distribution,TreePolygons,SAM3,False,151,0.037,0.562,0.648,0.602,0.099,0.051,0.561,0.674,0.256,0.175
+crossgeometry,TreePolygons,TreeFormer + SAM2,False,151,0.037,0.358,0.867,0.507,0.082,0.031,0.342,0.866,0.165,0.105
+within-distribution,TreeBoxes,DeepForest (RetinaNet),True,15,0.005,0.663,0.981,0.791,0.287,0.179,0.688,0.766,0.524,0.411
+within-distribution,TreePoints,TreeFormer (count-loss fix),True,15,0.008,0.980,0.791,0.875,,,0.772,0.787,,
+within-distribution,TreePolygons,Mask R-CNN (Detectron2),True,15,0.009,0.701,0.963,0.811,0.426,0.327,0.605,0.861,0.441,0.328
+within-distribution,TreeBoxes,CanopyRS DINO Swin-L,False,15,0.005,0.894,0.873,0.883,0.295,0.210,0.711,0.758,0.528,0.404
+within-distribution,TreeBoxes,DeepForest (release weights),False,15,0.005,0.718,0.989,0.832,0.221,0.105,0.415,0.639,0.260,0.091
+within-distribution,TreePoints,TreeFormer (release weights),False,15,0.008,0.973,0.994,0.983,,,0.744,0.702,,
+within-distribution,TreePolygons,CanopyRS DINO + SAM3 (SelvaMask),False,15,0.009,0.792,0.896,0.841,0.279,0.160,0.684,0.821,0.346,0.246
+within-distribution,TreePolygons,detectree2,False,15,0.009,0.679,0.657,0.668,0.192,0.127,0.554,0.586,0.264,0.175
+within-distribution,TreeBoxes,SAM3,False,15,0.005,0.537,0.759,0.629,0.098,0.046,0.652,0.467,0.420,0.304
+within-distribution,TreePoints,SAM3,False,15,0.008,0.826,0.892,0.858,,,0.704,0.610,,
+within-distribution,TreePolygons,SAM3,False,15,0.009,0.570,0.687,0.623,0.157,0.102,0.547,0.612,0.268,0.181

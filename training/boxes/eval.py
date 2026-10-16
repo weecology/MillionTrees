@@ -76,6 +76,13 @@ def main():
     parser.add_argument("--score-threshold", type=float, default=None,
                         help="Override the model's internal score_thresh "
                              "(standardized to 0.1 for the leaderboard).")
+    parser.add_argument("--nms-thresh", type=float, default=None,
+                        help="Override the RetinaNet NMS IoU threshold (DeepForest default 0.05).")
+    parser.add_argument("--image-size", type=int, default=None,
+                        help="Square size the loader resizes each image to (TreeBoxes default 448).")
+    parser.add_argument("--model-min-size", type=int, default=None,
+                        help="Override RetinaNet's internal shortest-edge resize "
+                             "(torchvision default 800, max 1333).")
     parser.add_argument("--output-dir", type=str, default=None)
     parser.add_argument("--viz-dir", type=str, default=None,
                         help="Directory for per-source prediction overlay PNGs "
@@ -96,6 +103,17 @@ def main():
         model.config["score_thresh"] = args.score_threshold
         if getattr(model, "model", None) is not None:
             model.model.score_thresh = args.score_threshold
+    if args.nms_thresh is not None:
+        model.config["nms_thresh"] = args.nms_thresh
+        model.model.nms_thresh = args.nms_thresh
+    if args.model_min_size is not None:
+        model.model.transform.min_size = (args.model_min_size,)
+        model.model.transform.max_size = max(args.model_min_size,
+                                             model.model.transform.max_size)
+    print(f"Inference settings: score_thresh={model.model.score_thresh} "
+          f"nms_thresh={model.model.nms_thresh} "
+          f"detections_per_img={model.model.detections_per_img} "
+          f"min_size={model.model.transform.min_size} max_size={model.model.transform.max_size}")
     model.eval()
     if torch.cuda.is_available():
         model = model.cuda()
@@ -106,6 +124,7 @@ def main():
         mini=args.mini,
         split_scheme=args.split_scheme,
         complete_tiles_only=args.complete_tiles_only,
+        **({"image_size": args.image_size} if args.image_size else {}),
     )
     eval_subset = maybe_subsample(dataset, dataset.get_subset(args.eval_split), args)
 
@@ -114,6 +133,8 @@ def main():
     if getattr(args, "sweep", False):
         y_pred, y_true = collect_predictions(
             model, eval_subset, batch_size=args.batch_size)
+        maybe_save_predictions(args, dataset, eval_subset, y_pred, y_true,
+                               model="DeepForest-finetuned", task="TreeBoxes")
         maybe_run_sweep(args, dataset, eval_subset, y_pred, y_true,
                         model="DeepForest-finetuned", task="TreeBoxes")
         return

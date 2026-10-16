@@ -17,6 +17,7 @@ low-threshold rows are clipped by the model, not the evaluator.
 """
 
 import csv
+import fnmatch
 import os
 
 import numpy as np
@@ -45,6 +46,35 @@ def subsample_per_source(dataset, split, per_source, seed=0):
         chosen.extend(src_idx.tolist())
     chosen = np.sort(np.array(chosen, dtype=int))
     return MillionTreesSubset(dataset, chosen, None, dataset.geometry_name)
+
+
+def filter_sources(dataset, subset, patterns):
+    """Return ``subset`` restricted to sources matching any fnmatch ``patterns``.
+
+    Matching is case-insensitive on the source name. Raises if nothing matches, so a typo cannot
+    silently evaluate an empty (or the full) set.
+    """
+    from milliontrees.datasets.milliontrees_dataset import MillionTreesSubset
+
+    names = dataset._source_id_to_code
+    keep_ids = [
+        sid for sid, name in names.items() if any(
+            fnmatch.fnmatch(str(name).lower(), p.lower()) for p in patterns)
+    ]
+    indices = np.asarray(subset.indices)
+    source_field_idx = dataset.metadata_fields.index("source_id")
+    sources = dataset.metadata_array[indices,
+                                     source_field_idx].numpy().astype(int)
+    chosen = indices[np.isin(sources, keep_ids)]
+    if len(chosen) == 0:
+        present = sorted({str(names[s]) for s in np.unique(sources)})
+        raise ValueError(
+            f"--eval-sources {patterns} matched no images; sources in this "
+            f"subset: {present}")
+    print(f"--eval-sources: kept {len(chosen)}/{len(indices)} images from "
+          f"{sorted(str(names[s]) for s in keep_ids if s in set(sources))}")
+    return MillionTreesSubset(dataset, chosen, subset.transform,
+                              dataset.geometry_name)
 
 
 def _recall_key(dataset):
@@ -160,7 +190,7 @@ def run_threshold_sweep(dataset,
 
 
 def add_sweep_args(parser):
-    """Add --per-source / --sweep / --eval-split / --complete-tiles-only to a parser."""
+    """Add --per-source / --eval-sources / --sweep / --eval-split / --complete-tiles-only."""
     parser.add_argument(
         "--eval-split",
         type=str,
@@ -182,6 +212,14 @@ def add_sweep_args(parser):
         help="If >0, subsample this many test images per source "
         "(source-stratified) for a quick run.")
     parser.add_argument(
+        "--eval-sources",
+        type=str,
+        nargs="+",
+        default=None,
+        help="Evaluate only these source names (fnmatch wildcards, "
+        "case-insensitive), e.g. 'NEON MultiTemporal'. Applied after "
+        "--per-source.")
+    parser.add_argument(
         "--sweep",
         action="store_true",
         help="Sweep eval score_threshold over a grid and append rows "
@@ -196,10 +234,13 @@ def add_sweep_args(parser):
 
 
 def maybe_subsample(dataset, test_subset, args):
-    """Return a per-source-subsampled subset when --per-source is set."""
+    """Apply --per-source subsampling and the --eval-sources filter, if set."""
     if getattr(args, "per_source", 0):
-        return subsample_per_source(dataset, getattr(args, "eval_split",
-                                                     "test"), args.per_source)
+        test_subset = subsample_per_source(dataset,
+                                           getattr(args, "eval_split", "test"),
+                                           args.per_source)
+    if getattr(args, "eval_sources", None):
+        test_subset = filter_sources(dataset, test_subset, args.eval_sources)
     return test_subset
 
 
