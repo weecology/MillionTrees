@@ -1,0 +1,11 @@
+name: MillionTrees TreePolygons v0.25
+description: >-
+  Individual tree crown instance segmentation in aerial imagery, scored by
+  mask AP40 (IoU 0.40, higher is better) on the supervised v0.25
+  out-of-distribution test split.
+leaderboard:
+  base_models_only: false
+tasks:
+  - id: treepolygons_v025_ood_ap40
+    config: default
+    split: test
