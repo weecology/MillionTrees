@@ -23,3 +23,4 @@ global-exclude *.pt
 global-exclude *.ckpt
 global-exclude *.parquet
 global-exclude *.feather
+exclude neon_token.txt
