@@ -600,6 +600,20 @@ Per-plot bounding box, point, and polygon annotations over NEON AOP camera image
 
 Urban tree crown polygons from the ITCD Urban Berlin/Osnabrück dataset, drawn over 20 cm DOP false-color orthoimagery and tiled for MillionTrees.
 
+## Tong and Zhang 2026
+
+### Source Name: "Tong and Zhang 2026"
+
+![sample_image](public/Tong_and_Zhang_2026.png)
+
+**Citation:** Tong, F. and Zhang, Y. (2026). Urban-TreeSeg: A CRUNet-based deep learning framework for urban tree crown segmentation from archived aerial imagery. *Science of Remote Sensing*. https://doi.org/10.1016/j.srs.2026.100455
+
+**Link:** [https://zenodo.org/records/19673602](https://zenodo.org/records/19673602)
+
+**Location:** New Brunswick, Canada (urban park and residential areas)
+
+Individual urban tree crowns hand-delineated as instance masks on archived 15 cm RGB aerial photography. Overlapping 512 px training tiles are mosaicked and re-cut into 1000 px crops with no overlap; the two upstream test scenes (Park, Residential) keep their test split. Areas the authors marked unknown are zeroed (black) in the imagery and carry no labels.
+
 ## Zuniga-Gonzalez et al. 2023
 
 ### Source Name: "Zuniga-Gonzalez et al. 2023"
