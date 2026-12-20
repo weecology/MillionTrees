@@ -1,0 +1,105 @@
+
+============================================================
+ACCURACY RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average accuracy: 0.243
+Worst-group accuracy: 0.130
+
+============================================================
+RECALL RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average recall: 0.469
+Worst-group recall: 0.158
+
+============================================================
+MASKAWARE_PRECISION RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average maskaware_precision: 0.750
+Worst-group maskaware_precision: 0.406
+
+============================================================
+AP40 RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average AP40: 0.296
+Worst-group AP40: 0.093
+
+============================================================
+AP60 RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average AP60: 0.196
+Worst-group AP60: 0.053
+
+============================================================
+MERGE_COMMISSION RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average merge_commission: 0.004
+Worst-group merge_commission: 0.010
+
+============================================================
+COUNTING_MAE RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average counting_mae: 29.770
+Worst-group counting_mae: 54.180
+Average detection_acc across source: 0.243
+Average detection_accuracy: 0.243
+  source_id = NEON MultiTemporal  [n =    100]:	detection_accuracy = 0.130
+  source_id = NEON_benchmark  [n =    100]:	detection_accuracy = 0.412
+  source_id = Radogoshi et al. 2021  [n =    100]:	detection_accuracy = 0.130
+  source_id = Zamboni et al. 2021  [n =    100]:	detection_accuracy = 0.299
+Worst-group detection_accuracy: 0.130
+Average detection_recall: 0.469
+  source_id = NEON MultiTemporal  [n =    100]:	detection_recall = 0.359
+  source_id = NEON_benchmark  [n =    100]:	detection_recall = 0.677
+  source_id = Radogoshi et al. 2021  [n =    100]:	detection_recall = 0.158
+  source_id = Zamboni et al. 2021  [n =    100]:	detection_recall = 0.680
+Worst-group detection_recall: 0.158
+Average maskaware_detection_precision: 0.750
+  source_id = NEON MultiTemporal  [n =    100]:	maskaware_detection_precision = 0.935
+  source_id = NEON_benchmark  [n =    100]:	maskaware_detection_precision = 0.713
+  source_id = Radogoshi et al. 2021  [n =    100]:	maskaware_detection_precision = 0.947
+  source_id = Zamboni et al. 2021  [n =    100]:	maskaware_detection_precision = 0.406
+Worst-group maskaware_detection_precision: 0.406
+Average AP40: 0.296
+  source_id = NEON MultiTemporal  [n =    100]:	AP40 = 0.098
+  source_id = NEON_benchmark  [n =    100]:	AP40 = 0.435
+  source_id = Radogoshi et al. 2021  [n =    100]:	AP40 = 0.093
+  source_id = Zamboni et al. 2021  [n =    100]:	AP40 = 0.556
+Worst-group AP40: 0.093
+Average AP60: 0.196
+  source_id = NEON MultiTemporal  [n =    100]:	AP60 = 0.058
+  source_id = NEON_benchmark  [n =    100]:	AP60 = 0.258
+  source_id = Radogoshi et al. 2021  [n =    100]:	AP60 = 0.053
+  source_id = Zamboni et al. 2021  [n =    100]:	AP60 = 0.413
+Worst-group AP60: 0.053
+Average merge_commission: 0.004
+  source_id = NEON MultiTemporal  [n =    100]:	merge_commission = 0.001
+  source_id = NEON_benchmark  [n =    100]:	merge_commission = 0.000
+  source_id = Radogoshi et al. 2021  [n =    100]:	merge_commission = 0.010
+  source_id = Zamboni et al. 2021  [n =    100]:	merge_commission = 0.005
+Worst-group merge_commission: 0.010
+Average counting_mae: 29.770
+  source_id = NEON_benchmark  [n =    100]:	counting_mae = 17.780
+  source_id = Radogoshi et al. 2021  [n =    100]:	counting_mae = 54.180
+  source_id = Zamboni et al. 2021  [n =    100]:	counting_mae = 17.350
+Worst-group counting_mae: 54.180

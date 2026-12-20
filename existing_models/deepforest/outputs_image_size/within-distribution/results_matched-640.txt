@@ -1,0 +1,178 @@
+
+============================================================
+ACCURACY RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average accuracy: 0.224
+Worst-group accuracy: 0.013
+
+============================================================
+RECALL RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average recall: 0.375
+Worst-group recall: 0.017
+
+============================================================
+MASKAWARE_PRECISION RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average maskaware_precision: 0.625
+Worst-group maskaware_precision: 0.234
+
+============================================================
+AP40 RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average AP40: 0.232
+Worst-group AP40: 0.005
+
+============================================================
+AP60 RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average AP60: 0.092
+Worst-group AP60: 0.000
+
+============================================================
+MERGE_COMMISSION RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average merge_commission: 0.004
+Worst-group merge_commission: 0.021
+
+============================================================
+COUNTING_MAE RESULTS
+============================================================
+
+Summary Statistics:
+----------------------------------------
+Average counting_mae: 15.207
+Worst-group counting_mae: 21.267
+Average detection_acc across source: 0.224
+Average detection_accuracy: 0.224
+  source_id = Dumortier et al. 2025  [n =     30]:	detection_accuracy = 0.111
+  source_id = Kaggle_Palm_Counting  [n =     30]:	detection_accuracy = 0.241
+  source_id = Kwon et al. 2023  [n =      3]:	detection_accuracy = 0.251
+  source_id = NEON MultiTemporal  [n =     15]:	detection_accuracy = 0.205
+  source_id = NEON_benchmark  [n =     30]:	detection_accuracy = 0.459
+  source_id = OAM-TCD  [n =     30]:	detection_accuracy = 0.013
+  source_id = Puliti and Astrup 2022  [n =     30]:	detection_accuracy = 0.380
+  source_id = Radogoshi et al. 2021  [n =     30]:	detection_accuracy = 0.342
+  source_id = Reiersen et al. 2022  [n =     30]:	detection_accuracy = 0.063
+  source_id = SelvaBox  [n =     30]:	detection_accuracy = 0.215
+  source_id = Sun et al. 2022  [n =     15]:	detection_accuracy = 0.057
+  source_id = Velasquez-Camacho et al. 2023  [n =     30]:	detection_accuracy = 0.128
+  source_id = Weecology_University_Florida  [n =     30]:	detection_accuracy = 0.516
+  source_id = World Resources Institute  [n =     30]:	detection_accuracy = 0.039
+  source_id = Zamboni et al. 2021  [n =     22]:	detection_accuracy = 0.200
+  source_id = Šrollerů et al. 2025  [n =      1]:	detection_accuracy = 0.364
+Worst-group detection_accuracy: 0.013
+Average detection_recall: 0.375
+  source_id = Dumortier et al. 2025  [n =     30]:	detection_recall = 0.197
+  source_id = Kaggle_Palm_Counting  [n =     30]:	detection_recall = 0.662
+  source_id = Kwon et al. 2023  [n =      3]:	detection_recall = 0.283
+  source_id = NEON MultiTemporal  [n =     15]:	detection_recall = 0.592
+  source_id = NEON_benchmark  [n =     30]:	detection_recall = 0.646
+  source_id = OAM-TCD  [n =     30]:	detection_recall = 0.017
+  source_id = Puliti and Astrup 2022  [n =     30]:	detection_recall = 0.427
+  source_id = Radogoshi et al. 2021  [n =     30]:	detection_recall = 0.445
+  source_id = Reiersen et al. 2022  [n =     30]:	detection_recall = 0.268
+  source_id = SelvaBox  [n =     30]:	detection_recall = 0.257
+  source_id = Sun et al. 2022  [n =     15]:	detection_recall = 0.066
+  source_id = Velasquez-Camacho et al. 2023  [n =     30]:	detection_recall = 0.247
+  source_id = Weecology_University_Florida  [n =     30]:	detection_recall = 0.721
+  source_id = World Resources Institute  [n =     30]:	detection_recall = 0.072
+  source_id = Zamboni et al. 2021  [n =     22]:	detection_recall = 0.377
+  source_id = Šrollerů et al. 2025  [n =      1]:	detection_recall = 0.727
+Worst-group detection_recall: 0.017
+Average maskaware_detection_precision: 0.625
+  source_id = Dumortier et al. 2025  [n =     30]:	maskaware_detection_precision = 0.263
+  source_id = Kaggle_Palm_Counting  [n =     30]:	maskaware_detection_precision = 0.410
+  source_id = Kwon et al. 2023  [n =      3]:	maskaware_detection_precision = 0.895
+  source_id = NEON MultiTemporal  [n =     15]:	maskaware_detection_precision = 0.982
+  source_id = NEON_benchmark  [n =     30]:	maskaware_detection_precision = 0.820
+  source_id = OAM-TCD  [n =     30]:	maskaware_detection_precision = 0.236
+  source_id = Puliti and Astrup 2022  [n =     30]:	maskaware_detection_precision = 0.918
+  source_id = Radogoshi et al. 2021  [n =     30]:	maskaware_detection_precision = 0.990
+  source_id = Reiersen et al. 2022  [n =     30]:	maskaware_detection_precision = 0.305
+  source_id = SelvaBox  [n =     30]:	maskaware_detection_precision = 0.951
+  source_id = Sun et al. 2022  [n =     15]:	maskaware_detection_precision = 0.680
+  source_id = Velasquez-Camacho et al. 2023  [n =     30]:	maskaware_detection_precision = 0.319
+  source_id = Weecology_University_Florida  [n =     30]:	maskaware_detection_precision = 0.822
+  source_id = World Resources Institute  [n =     30]:	maskaware_detection_precision = 0.234
+  source_id = Zamboni et al. 2021  [n =     22]:	maskaware_detection_precision = 0.446
+  source_id = Šrollerů et al. 2025  [n =      1]:	maskaware_detection_precision = 0.727
+Worst-group maskaware_detection_precision: 0.234
+Average AP40: 0.232
+  source_id = Dumortier et al. 2025  [n =     30]:	AP40 = 0.065
+  source_id = Kaggle_Palm_Counting  [n =     30]:	AP40 = 0.490
+  source_id = Kwon et al. 2023  [n =      3]:	AP40 = 0.203
+  source_id = NEON MultiTemporal  [n =     15]:	AP40 = 0.195
+  source_id = NEON_benchmark  [n =     30]:	AP40 = 0.497
+  source_id = OAM-TCD  [n =     30]:	AP40 = 0.011
+  source_id = Puliti and Astrup 2022  [n =     30]:	AP40 = 0.360
+  source_id = Radogoshi et al. 2021  [n =     30]:	AP40 = 0.302
+  source_id = Reiersen et al. 2022  [n =     30]:	AP40 = 0.029
+  source_id = SelvaBox  [n =     30]:	AP40 = 0.161
+  source_id = Sun et al. 2022  [n =     15]:	AP40 = 0.026
+  source_id = Velasquez-Camacho et al. 2023  [n =     30]:	AP40 = 0.123
+  source_id = Weecology_University_Florida  [n =     30]:	AP40 = 0.373
+  source_id = World Resources Institute  [n =     30]:	AP40 = 0.005
+  source_id = Zamboni et al. 2021  [n =     22]:	AP40 = 0.211
+  source_id = Šrollerů et al. 2025  [n =      1]:	AP40 = 0.663
+Worst-group AP40: 0.005
+Average AP60: 0.092
+  source_id = Dumortier et al. 2025  [n =     30]:	AP60 = 0.047
+  source_id = Kaggle_Palm_Counting  [n =     30]:	AP60 = 0.105
+  source_id = Kwon et al. 2023  [n =      3]:	AP60 = 0.095
+  source_id = NEON MultiTemporal  [n =     15]:	AP60 = 0.104
+  source_id = NEON_benchmark  [n =     30]:	AP60 = 0.266
+  source_id = OAM-TCD  [n =     30]:	AP60 = 0.010
+  source_id = Puliti and Astrup 2022  [n =     30]:	AP60 = 0.124
+  source_id = Radogoshi et al. 2021  [n =     30]:	AP60 = 0.021
+  source_id = Reiersen et al. 2022  [n =     30]:	AP60 = 0.013
+  source_id = SelvaBox  [n =     30]:	AP60 = 0.068
+  source_id = Sun et al. 2022  [n =     15]:	AP60 = 0.009
+  source_id = Velasquez-Camacho et al. 2023  [n =     30]:	AP60 = 0.053
+  source_id = Weecology_University_Florida  [n =     30]:	AP60 = 0.178
+  source_id = World Resources Institute  [n =     30]:	AP60 = 0.000
+  source_id = Zamboni et al. 2021  [n =     22]:	AP60 = 0.062
+  source_id = Šrollerů et al. 2025  [n =      1]:	AP60 = 0.318
+Worst-group AP60: 0.000
+Average merge_commission: 0.004
+  source_id = Dumortier et al. 2025  [n =     30]:	merge_commission = 0.000
+  source_id = Kaggle_Palm_Counting  [n =     30]:	merge_commission = 0.000
+  source_id = Kwon et al. 2023  [n =      3]:	merge_commission = 0.000
+  source_id = NEON MultiTemporal  [n =     15]:	merge_commission = 0.003
+  source_id = NEON_benchmark  [n =     30]:	merge_commission = 0.001
+  source_id = OAM-TCD  [n =     30]:	merge_commission = 0.000
+  source_id = Puliti and Astrup 2022  [n =     30]:	merge_commission = 0.014
+  source_id = Radogoshi et al. 2021  [n =     30]:	merge_commission = 0.001
+  source_id = Reiersen et al. 2022  [n =     30]:	merge_commission = 0.000
+  source_id = SelvaBox  [n =     30]:	merge_commission = 0.021
+  source_id = Sun et al. 2022  [n =     15]:	merge_commission = 0.019
+  source_id = Velasquez-Camacho et al. 2023  [n =     30]:	merge_commission = 0.003
+  source_id = Weecology_University_Florida  [n =     30]:	merge_commission = 0.001
+  source_id = World Resources Institute  [n =     30]:	merge_commission = 0.000
+  source_id = Zamboni et al. 2021  [n =     22]:	merge_commission = 0.000
+  source_id = Šrollerů et al. 2025  [n =      1]:	merge_commission = 0.000
+Worst-group merge_commission: 0.021
+Average counting_mae: 15.207
+  source_id = NEON_benchmark  [n =     30]:	counting_mae = 16.933
+  source_id = Radogoshi et al. 2021  [n =     30]:	counting_mae = 21.267
+  source_id = Weecology_University_Florida  [n =     30]:	counting_mae = 17.400
+  source_id = Zamboni et al. 2021  [n =     22]:	counting_mae = 5.227
+Worst-group counting_mae: 21.267

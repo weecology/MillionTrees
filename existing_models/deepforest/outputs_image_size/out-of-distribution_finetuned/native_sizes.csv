@@ -1,0 +1,5 @@
+source,native_w,native_h
+NEON MultiTemporal,400.0,400.0
+NEON_benchmark,400.0,400.0
+Radogoshi et al. 2021,1500.0,1500.0
+Zamboni et al. 2021,512.0,512.0
