@@ -32,10 +32,9 @@ because every item is measured against the E003 anchor.
 - Label-noise audit: train on high-agreement boxes only (anchor vs annotation IoU).
 
 ## Joint geometry
-- One DINO-style model with box, point and mask heads; each loss applied only where that label type exists.
-- Points as weak box supervision: point-in-box matching cost, plus a centre-point loss on box queries.
+- RetinaNet joint-geometry program is carded as E006-E013 (`notes/experiments/joint_geometry_plan.md`); port the winner to DINO with box, point and mask heads.
+- Stage D: cross-geometry pseudo-labels. The joint model proposes boxes on point-only images and keeps those containing exactly one labelled point; retrain on them (after E009).
 - Boxes -> masks with SAM 3 pseudo-labels, then train a mask head on them (extends polygon training data ~10x).
-- Shared backbone pretrained on all three geometries, then per-task fine-tuning; compare against single-task.
 - NEON MultiTemporal has all three geometries on the same plots: use it to measure cross-geometry consistency (does the box contain the point; does the mask fill the box).
 
 ## Infrastructure
