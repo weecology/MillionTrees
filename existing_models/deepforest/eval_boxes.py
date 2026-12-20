@@ -63,6 +63,13 @@ def main():
     parser.add_argument("--score-threshold", type=float, default=None,
                         help="Override DeepForest's internal score_thresh "
                              "(set low, e.g. 0.01, when sweeping).")
+    parser.add_argument("--model-name", type=str, default="weecology/deepforest-tree",
+                        help="HF repo to evaluate (e.g. weecology/deepforest-tree-dinov3).")
+    parser.add_argument("--architecture", type=str, default=None,
+                        help="DeepForest architecture override (retinanet_dinov3 for the DINOv3 RetinaNet).")
+    parser.add_argument("--nms-thresh", type=float, default=None,
+                        help="Override DeepForest's NMS IoU threshold (default 0.05 caps recall on "
+                             "dense crowns; fine-tuned arms are scored at 0.2).")
     parser.add_argument("--output-dir", type=str, default=None)
     parser.add_argument("--viz-dir", type=str, default=None,
                         help="Directory for per-source prediction overlay PNGs "
@@ -77,8 +84,13 @@ def main():
     elif args.viz_dir == "":
         args.viz_dir = None
 
-    model = df_main.deepforest()
-    model.load_model("weecology/deepforest-tree")
+    model = df_main.deepforest(
+        config_args={"architecture": args.architecture} if args.architecture else None)
+    model.load_model(args.model_name)
+    if args.nms_thresh is not None:
+        model.config["nms_thresh"] = args.nms_thresh
+        if getattr(model, "model", None) is not None:
+            model.model.nms_thresh = args.nms_thresh
     if args.score_threshold is not None:
         model.config["score_thresh"] = args.score_threshold
         if getattr(model, "model", None) is not None:
@@ -125,7 +137,7 @@ def main():
         flat = {k: float(v) if hasattr(v, "item") else v
                 for k, v in results.items() if isinstance(v, (int, float, torch.Tensor))}
         with open(json_path, "w") as f:
-            json.dump({"model": "DeepForest-pretrained", "task": "TreeBoxes",
+            json.dump({"model": "DeepForest-pretrained" if args.model_name == "weecology/deepforest-tree" else args.model_name, "task": "TreeBoxes",
                        "split": args.split_scheme, "metrics": flat}, f, indent=2)
 
 
