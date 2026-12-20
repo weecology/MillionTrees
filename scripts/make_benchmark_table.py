@@ -94,6 +94,24 @@ RUNS = [
         },
     },
     {
+        "model": "DeepForest (RetinaNet, DINOv3 ViT-L web)",
+        "task": "TreeBoxes",
+        "finetuned": True,
+        "path": "training/boxes/outputs/dinov3web_simplefpn_adamw/{split}/results_{split}.txt",
+        "splits": ["within-distribution", "out-of-distribution"],
+        "config": {
+            "weights": ("DINOv3 ViT-L/16 web encoder (`facebook/dinov3-vitl16-pretrain-lvd1689m`), "
+                        "fresh ViTDet simple pyramid (LayerNorm) + RetinaNet heads"),
+            "score_threshold": "0.10 (NMS 0.05)",
+            "eval_image_size": "native tile",
+            "env": "frozen `.venv-dinov3-simplefpn` (DeepForest `dinov3-simplefpn` @ e7aba1e)",
+            "train": ("`training/slurm/train_boxes_dinov3web_simplefpn.sbatch` (adamw arm): batch 16 x 2 "
+                      "GPUs, AdamW lr 1e-4 (encoder 1e-5), weight decay 0.01, cosine to 1e-6 over "
+                      "30 epochs, bf16, gradient clip 1.0, `--augment`, encoder unfrozen, early stop "
+                      "patience 10 and checkpoint on the validation split (not test), seed 0"),
+        },
+    },
+    {
         "model": "TreeFormer (count-loss fix)",
         "task": "TreePoints",
         "finetuned": True,

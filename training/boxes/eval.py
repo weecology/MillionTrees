@@ -46,7 +46,14 @@ def _load_model(checkpoint_path):
         # deepforest.load_from_checkpoint, which would re-read the saved config
         # (devices=2 from multi-GPU training) and crash on a single-GPU eval node.
         cfg = ckpt.get("hyper_parameters", {}).get("config", None)
-        if isinstance(cfg, dict):
+        if cfg is not None and not isinstance(cfg, dict):
+            from omegaconf import OmegaConf
+            cfg = OmegaConf.to_container(cfg, resolve=True)
+        if isinstance(cfg, dict) and cfg.get("architecture", "retinanet") != "retinanet":
+            # The default-model fallback below is only valid for the ResNet RetinaNet;
+            # any other architecture must rebuild from its own config or fail here.
+            model = df_main.deepforest(config={**cfg, "devices": 1})
+        elif isinstance(cfg, dict):
             try:
                 cfg = {**cfg, "devices": 1}
                 model = df_main.deepforest(config=cfg)

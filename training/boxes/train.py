@@ -412,6 +412,32 @@ def assert_imagenet_trunk(model):
     return len(body)
 
 
+def assert_dinov3_init(model, repo_id):
+    """Raise unless the detector is a fresh retinanet_dinov3 on ``repo_id``.
+
+    Same failure mode as assert_coco_trunk: if model.name resolved to anything
+    other than the DINOv3 encoder (e.g. the weecology/deepforest-tree default),
+    the run would silently be a different arm. Compare every encoder tensor
+    against a freshly loaded copy of the encoder.
+    """
+    from transformers import AutoModel
+
+    if type(model.model).__name__ != "RetinaNetDinov3Hub":
+        raise RuntimeError(
+            f"--init-mode dinov3 built {type(model.model).__name__}, not RetinaNetDinov3Hub. "
+            "Is the DeepForest install the dinov3-simplefpn branch (.venv-dinov3-simplefpn)?")
+    reference = AutoModel.from_pretrained(repo_id).state_dict()
+    actual = model.model.backbone.model.state_dict()
+    mismatched = [k for k, v in reference.items()
+                  if k not in actual or not torch.equal(actual[k].cpu(), v.cpu())]
+    if mismatched:
+        raise RuntimeError(
+            f"CONTAMINATED INIT: {len(mismatched)}/{len(reference)} DINOv3 encoder tensors "
+            f"differ from {repo_id} (first: {mismatched[:3]}).")
+    print(f"Verified DINOv3 init: all {len(reference)} encoder tensors match {repo_id}; "
+          f"backbone {'frozen' if not any(p.requires_grad for p in model.model.backbone.model.parameters()) else 'trainable'}.")
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -479,6 +505,14 @@ def main():
              "evaluation always uses the full test split.",
     )
     parser.add_argument(
+        "--val-split", type=str, default="test", choices=["test", "validation"],
+        help="Split that drives early stopping / checkpoint selection. 'test' is the "
+             "historical leaderboard recipe; 'validation' (Allen 2025 + Frey 2026, 59 "
+             "images, identical in both split schemes) keeps the test split unseen until "
+             "the final scored evaluation, matching the CanopyRS trainer's model_best. "
+             "--val-frac only applies to 'test'.",
+    )
+    parser.add_argument(
         "--seed", type=int, default=0,
         help="Seed for the --train-frac subsample (and torch/numpy global seeding).",
     )
@@ -522,6 +556,28 @@ def main():
              "box_f1 (max mode) anneals LR on the same signal that drives "
              "checkpoint selection.")
     parser.add_argument(
+        "--cosine", action="store_true",
+        help="Cosine-anneal the LR per epoch from --lr to --cosine-eta-min over "
+             "--max-epochs (the DeepForest DINOv3 recipe). Re-attached through the same "
+             "configure_optimizers override as --lr-scheduler, because DeepForest drops "
+             "every scheduler when validation.csv_file is unset.")
+    parser.add_argument("--cosine-eta-min", type=float, default=1e-5)
+    parser.add_argument(
+        "--optimizer", type=str, default="SGD", choices=["SGD", "AdamW"],
+        help="Optimizer type; SGD is the DeepForest box default. AdamW needs --cosine.")
+    parser.add_argument(
+        "--weight-decay", type=float, default=None,
+        help="Optimizer weight decay. Default: the DeepForest config's (0.0).")
+    parser.add_argument(
+        "--backbone-lr", type=float, default=None,
+        help="--init-mode dinov3 with --cosine only: separate LR for the DINOv3 encoder, "
+             "with --lr for the pyramid and heads. Needs the dinov3-simplefpn DeepForest "
+             "build (.venv-dinov3-simplefpn). --cosine-eta-min applies to both groups, so "
+             "keep it below this value.")
+    parser.add_argument(
+        "--precision", type=str, default=None,
+        help="Lightning precision, e.g. bf16-mixed. Default: the DeepForest config's.")
+    parser.add_argument(
         "--augment", action="store_true",
         help="Add label-preserving geometric augmentation to the TRAIN subset "
              "only (HorizontalFlip + VerticalFlip + RandomRotate90, p=0.5 each). "
@@ -538,7 +594,8 @@ def main():
         "--init-mode",
         type=str,
         default="deepforest",
-        choices=["deepforest", "coco", "imagenet", "box_pretrained", "box_pretrained_full"],
+        choices=["deepforest", "coco", "imagenet", "box_pretrained", "box_pretrained_full",
+                 "dinov3"],
         help="Backbone initialization: "
              "deepforest = load weecology/deepforest-tree (NEON-pretrained, not a clean baseline); "
              "coco = torchvision COCO RetinaNet only (clean baseline, no NEON exposure); "
@@ -549,8 +606,19 @@ def main():
              "--box-backbone-checkpoint (FPN reset to COCO, heads reset to random; kept for "
              "reproducibility of the 39129721 runs and for the polygon ablation); "
              "box_pretrained_full = the ENTIRE pretrained RetinaNet (trunk + FPN + heads) from "
-             "a box_network_*.pt export — the correct same-geometry transfer.",
+             "a box_network_*.pt export — the correct same-geometry transfer; "
+             "dinov3 = DeepForest retinanet_dinov3 (ViTDet-style pyramid on a DINOv3 "
+             "encoder from --dinov3-weights, fresh pyramid and heads). Needs a DeepForest "
+             "build with that architecture (jveitchmichaelis dinov3-simplefpn; "
+             "use .venv-dinov3-simplefpn).",
     )
+    parser.add_argument(
+        "--dinov3-weights", type=str, default="facebook/dinov3-vitl16-pretrain-sat493m",
+        help="DINOv3 encoder repository for --init-mode dinov3 (gated on Hugging Face).")
+    parser.add_argument(
+        "--freeze-backbone", action="store_true",
+        help="--init-mode dinov3 only: keep the DINOv3 transformer frozen and train the "
+             "pyramid and heads.")
     parser.add_argument(
         "--box-backbone-checkpoint",
         type=str,
@@ -564,6 +632,16 @@ def main():
     if args.smoke_test:
         args.max_epochs = 1
         args.early_stop_patience = 1
+    if args.cosine and args.lr_scheduler:
+        parser.error("--cosine and --lr-scheduler are mutually exclusive")
+    if args.optimizer != "SGD" and not args.cosine:
+        parser.error("--optimizer AdamW is only wired up with --cosine")
+    if args.backbone_lr is not None:
+        if args.init_mode != "dinov3" or not args.cosine:
+            parser.error("--backbone-lr needs --init-mode dinov3 and --cosine")
+        if args.cosine_eta_min >= args.backbone_lr:
+            parser.error("--cosine-eta-min must be below --backbone-lr, or the encoder "
+                         "LR would not anneal")
 
     os.makedirs(args.output_dir, exist_ok=True)
 
@@ -605,9 +683,12 @@ def main():
     # MillionTrees eval below always scores the FULL test split. Subsampling it
     # keeps a small-train run from spending most of its wall clock validating
     # 3k images after every 7-step epoch.
-    val_subset = (test_subset if args.val_frac >= 1.0
-                  else box_dataset.get_subset("test", frac=args.val_frac))
-    print(f"Train images: {len(train_subset)} | val (monitoring) images: "
+    if args.val_split == "validation":
+        val_subset = box_dataset.get_subset("validation")
+    else:
+        val_subset = (test_subset if args.val_frac >= 1.0
+                      else box_dataset.get_subset("test", frac=args.val_frac))
+    print(f"Train images: {len(train_subset)} | val (monitoring, {args.val_split}) images: "
           f"{len(val_subset)} | test (scored) images: {len(test_subset)}")
 
     if len(train_subset) == 0:
@@ -689,6 +770,23 @@ def main():
         config_args["model"] = {"name": None}
         config_args["num_classes"] = 1
         config_args["label_dict"] = {"Tree": 0}
+    elif args.init_mode == "dinov3":
+        # A DINOv3 encoder repo as model.name makes retinanet_dinov3 build a new
+        # detector on that encoder; the deepforest-tree default never loads.
+        config_args["architecture"] = "retinanet_dinov3"
+        config_args["model"] = {"name": args.dinov3_weights}
+        config_args["num_classes"] = 1
+        config_args["label_dict"] = {"Tree": 0}
+        config_args["train"]["freeze_backbone"] = args.freeze_backbone
+        config_args["matmul_precision"] = "high"
+    if args.precision:
+        config_args["precision"] = args.precision
+    if args.optimizer != "SGD" or args.weight_decay is not None:
+        config_args["train"]["optimizer"] = {"type": args.optimizer}
+        if args.weight_decay is not None:
+            config_args["train"]["optimizer"]["weight_decay"] = args.weight_decay
+    if args.backbone_lr is not None:
+        config_args["train"]["backbone_lr"] = args.backbone_lr
 
     model = df_main.deepforest(
         config_args=config_args,
@@ -727,6 +825,8 @@ def main():
         # unambiguously the base and not the export.
         assert_coco_trunk(model)
         apply_box_pretrained_network(model, args.box_backbone_checkpoint)
+    elif args.init_mode == "dinov3":
+        assert_dinov3_init(model, args.dinov3_weights)
 
     if args.lr_scheduler:
         # DeepForest.configure_optimizers only returns a scheduler when
@@ -777,6 +877,43 @@ def main():
               f"(mode={model.config.train.scheduler.params['mode']}) on "
               f"{model.config.validation.lr_plateau_target} (factor 0.5, patience 5)")
 
+    if args.cosine:
+        # Same reason as --lr-scheduler: the base configure_optimizers returns a
+        # bare optimizer whenever validation.csv_file is unset.
+        import types
+
+        def _configure_optimizers_with_cosine(self):
+            opt_cfg = self.config.train.optimizer
+            if args.backbone_lr is not None or opt_cfg.type == "AdamW":
+                # DeepForest's own grouping: encoder at backbone_lr, and no weight
+                # decay on norms and biases under AdamW.
+                params = self._optimizer_param_groups(
+                    lr=self.config.train.lr, backbone_lr=args.backbone_lr,
+                    weight_decay=opt_cfg.weight_decay,
+                    no_decay_1d=opt_cfg.type == "AdamW")
+                for g in params:
+                    print(f"Param group: lr {g['lr']:g} wd {g['weight_decay']:g} "
+                          f"{sum(p.numel() for p in g['params']) / 1e6:.2f}M params")
+            else:
+                params = [p for p in self.model.parameters() if p.requires_grad]
+            if opt_cfg.type == "AdamW":
+                optimizer = torch.optim.AdamW(
+                    params, lr=self.config.train.lr, betas=tuple(opt_cfg.betas),
+                    weight_decay=opt_cfg.weight_decay)
+            else:  # SGD is the DeepForest box default
+                optimizer = torch.optim.SGD(
+                    params, lr=self.config.train.lr, momentum=opt_cfg.momentum,
+                    weight_decay=opt_cfg.weight_decay)
+            scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+                optimizer, T_max=args.max_epochs, eta_min=args.cosine_eta_min)
+            return {"optimizer": optimizer,
+                    "lr_scheduler": {"scheduler": scheduler, "interval": "epoch"}}
+
+        model.configure_optimizers = types.MethodType(
+            _configure_optimizers_with_cosine, model)
+        print(f"LR scheduler: cosine {args.lr:g} -> {args.cosine_eta_min:g} over "
+              f"{args.max_epochs} epochs")
+
     # Loggers
     loggers = []
     if args.comet:
@@ -818,8 +955,8 @@ def main():
 
     # Callbacks
     callbacks = []
-    if args.lr_scheduler:
-        # Surface the ReduceLROnPlateau drops on the Comet LR curve.
+    if args.lr_scheduler or args.cosine:
+        # Surface the scheduler's LR on the Comet LR curve.
         callbacks.append(pl.callbacks.LearningRateMonitor(logging_interval="epoch"))
     checkpoint_cb = None
     if has_val:
