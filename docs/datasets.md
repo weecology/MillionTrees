@@ -69,6 +69,20 @@ https://www.kaggle.com/datasets/praneethsaikolla/palm-tree-detection-dataset
 
 ![sample_image](public/Kaggle_Palm_Counting.png)
 
+## Kiplimo et al. 2024
+
+### Source Name: "Kiplimo et al. 2024"
+
+![sample_image](public/Kiplimo_et_al._2024.png)
+
+**Citation:** Kiplimo, C., Mbatia, S., wa Maina, C., Sichangi, A. and Gitundu, D. (2024). Miti360: An Integrated Dataset Combining Remote Sensing, Ground Measurements and Weather Data for Improved Reforestation Monitoring. Technical report, Centre for Data Science and Artificial Intelligence (DSAIL), Dedan Kimathi University of Technology.
+
+**Link:** [https://huggingface.co/datasets/DeKUT-DSAIL/miti360](https://huggingface.co/datasets/DeKUT-DSAIL/miti360)
+
+**Location:** Kieni Forest, Kenya (770 ha reforested section)
+
+Tree-crown bounding boxes for young planted trees on ~2.3 cm drone RGB tiles, flown three times (March 2023, August 2024, February 2025). Each 100 m tile is cut into 2 x 2 crops. Because the surveys revisit the same trees, train/test are assigned by 300 m spatial blocks so all dates of a location share a split.
+
 ## Kwon et al. 2023
 
 ![sample_image](public/Kwon_et_al._2023.png)
