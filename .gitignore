@@ -254,3 +254,4 @@ docs/public/ap40_vs_ap60/allen/
 
 # Upstream OFO catalog geopackages cached by data_prep/ofo_license_overrides.py
 data_prep/ofo_catalog/
+experiments/runs/*/outputs/**/*.pkl

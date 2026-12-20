@@ -34,14 +34,20 @@ def select_device(device_arg: str) -> torch.device:
     return torch.device(device_arg)
 
 
-def load_detector(config_name: str):
-    """Instantiate the CanopyRS detrex detector wrapper from a bundled config."""
+def load_detector(config_name: str, model_input_size: int = None):
+    """Instantiate the CanopyRS detrex detector wrapper from a bundled config.
+
+    ``model_input_size`` replaces the config's test-time resize (shortest edge clamped
+    into [1024, 1777]) with a fixed shortest-edge resize to that many pixels.
+    """
     from canopyrs.engine.config_parsers import DetectorConfig
     from canopyrs.engine.config_parsers.base import get_config_path
     from canopyrs.engine.models.detector.detectron2_infer import Detectron2DetectorWrapper
 
     config = DetectorConfig.from_yaml(get_config_path(config_name))
     config.batch_size = 1
+    if model_input_size:
+        config.augmentation_image_size = model_input_size
     return Detectron2DetectorWrapper(config)
 
 
@@ -58,6 +64,12 @@ def main() -> None:
     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--score-threshold", type=float, default=0.2)
     parser.add_argument("--max-batches", type=int, default=None)
+    parser.add_argument("--image-size", type=int, default=None,
+                        help="Square size the MillionTrees loader resizes each image "
+                             "to before the detector sees it (TreeBoxes default 448).")
+    parser.add_argument("--model-input-size", type=int, default=None,
+                        help="Shortest-edge size CanopyRS resizes to internally. "
+                             "Default: the released config's [1024, 1777] clamp.")
     parser.add_argument("--output-dir", type=str, default=None)
     parser.add_argument("--viz-dir", type=str, default=None,
                         help="Directory for per-source prediction overlay PNGs")
@@ -66,11 +78,13 @@ def main() -> None:
     args = parser.parse_args()
 
     device = select_device(args.device)
-    detector = load_detector(DETECTOR_CONFIG)
+    detector = load_detector(DETECTOR_CONFIG, args.model_input_size)
 
+    dataset_kwargs = {"image_size": args.image_size} if args.image_size else {}
     dataset = get_dataset("TreeBoxes", root_dir=args.root_dir, download=args.download,
                           mini=args.mini, split_scheme=args.split_scheme,
-                          complete_tiles_only=args.complete_tiles_only)
+                          complete_tiles_only=args.complete_tiles_only,
+                          **dataset_kwargs)
     test_subset = maybe_subsample(dataset, dataset.get_subset(args.eval_split), args)
     test_loader = get_eval_loader("standard", test_subset, batch_size=args.batch_size,
                                   num_workers=args.num_workers)

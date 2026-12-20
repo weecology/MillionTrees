@@ -209,6 +209,7 @@ Fine-tuned models (trained on the MillionTrees train split) vs. pretrained model
 
 | Model | Fine-tuned | DetectionRecall | MaskAwarePrecision | F1 | AP40 | AP60 | CountingMAE |
 |---|---|---|---|---|---|---|---|
+| DeepForest (RetinaNet, DINOv3 ViT-L web) | ✓ | 0.716 | 0.773 | 0.743 | 0.551 | 0.439 | 10.551 |
 | CanopyRS DINO Swin-L | ✗ | 0.711 | 0.758 | 0.734 | 0.529 | 0.404 | 13.311 |
 | DeepForest (RetinaNet) | ✓ | 0.688 | 0.766 | 0.725 | 0.524 | 0.411 | 11.555 |
 | SAM3 | ✗ | 0.652 | 0.467 | 0.544 | 0.420 | 0.304 | 37.977 |
@@ -239,6 +240,7 @@ Fine-tuned models (trained on the MillionTrees train split) vs. pretrained model
 | Model | Fine-tuned | DetectionRecall | MaskAwarePrecision | F1 | AP40 | AP60 | CountingMAE |
 |---|---|---|---|---|---|---|---|
 | CanopyRS DINO Swin-L | ✗ | 0.842 | 0.864 | 0.853 | 0.633 | 0.472 | 13.793 |
+| DeepForest (RetinaNet, DINOv3 ViT-L web) | ✓ | 0.762 | 0.915 | 0.832 | 0.566 | 0.430 | 10.293 |
 | DeepForest (RetinaNet) | ✓ | 0.701 | 0.846 | 0.767 | 0.495 | 0.335 | 12.411 |
 | SAM3 | ✗ | 0.722 | 0.580 | 0.643 | 0.460 | 0.294 | 40.154 |
 | DeepForest (release weights) | ✗ | 0.540 | 0.781 | 0.639 | 0.298 | 0.123 | 13.104 |
@@ -276,6 +278,7 @@ Everything needed to reproduce a row beyond the dataset version. Score threshold
 | Model | Geometry | Fine-tuned | Weights / checkpoint | Score threshold | Eval image size | Environment | Training configuration |
 |---|---|---|---|---|---|---|---|
 | DeepForest (RetinaNet) | TreeBoxes | ✓ | trained from the DeepForest release backbone | 0.10 | native tile | shared `.venv` (`uv run`) | `training/slurm/train_boxes.sbatch`: batch 32 x 2 GPUs, lr 0.01, <=200 epochs, early-stop patience 10 (within) / 15 (OOD), `--augment` (HFlip+VFlip+RandomRotate90 on the train subset), no gradient clipping, no seed set |
+| DeepForest (RetinaNet, DINOv3 ViT-L web) | TreeBoxes | ✓ | DINOv3 ViT-L/16 web encoder (`facebook/dinov3-vitl16-pretrain-lvd1689m`), fresh ViTDet simple pyramid (LayerNorm) + RetinaNet heads | 0.10 (NMS 0.05) | native tile | frozen `.venv-dinov3-simplefpn` (DeepForest `dinov3-simplefpn` @ e7aba1e) | `training/slurm/train_boxes_dinov3web_simplefpn.sbatch` (adamw arm): batch 16 x 2 GPUs, AdamW lr 1e-4 (encoder 1e-5), weight decay 0.01, cosine to 1e-6 over 30 epochs, bf16, gradient clip 1.0, `--augment`, encoder unfrozen, early stop patience 10 and checkpoint on the validation split (not test), seed 0 |
 | CanopyRS DINO Swin-L | TreeBoxes | ✗ | CanopyRS DINO Swin-L release | **0.30** (per-model tuned; see `notes/canopyrs_threshold_sweep.md`) | CanopyRS default tiling | `existing_models/canopyrs/.venv` | not trained on MillionTrees |
 | DeepForest (release weights) | TreeBoxes | ✗ | DeepForest release weights | 0.10 | native tile | deepforest venv | not trained on MillionTrees |
 | SAM3 | TreeBoxes | ✗ | `facebook/sam3` | 0.10 | SAM3 default | sam3 venv | not trained on MillionTrees |
